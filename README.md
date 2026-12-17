@@ -20,7 +20,7 @@ A modern Android travel discovery and trip-planning app built in **100% Kotlin**
 
 | Ocean Edition | Sunset Edition | Detail Screen (Overview) | Detail Screen (Map & Region) |
 | :---: | :---: | :---: | :---: |
-| <img src="screenshots/WanderlistOcean.jpg" width="200" alt="Wanderlist Ocean Edition" /> | <img src="screenshots/WanderlistSunset.png" width="200" alt="Wanderlist Sunset Edition" /> | <img src="screenshots/DetailScreen.png" width="200" alt="Destination Detail Overview" /> | <img src="screenshots/DetailScreen2.jpg" width="200" alt="Destination Detail Map" /> |
+| <img src="screenshots/WanderlistOcean.png" width="200" alt="Wanderlist Ocean Edition" /> | <img src="screenshots/WanderlistSunset.png" width="200" alt="Wanderlist Sunset Edition" /> | <img src="screenshots/DetailScreen.png" width="200" alt="Destination Detail Overview" /> | <img src="screenshots/DetailScreen2.png" width="200" alt="Destination Detail Map" /> |
 ---
 
 ## Architecture & Tech Stack
