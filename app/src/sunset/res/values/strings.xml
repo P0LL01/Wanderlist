@@ -1,0 +1,6 @@
+<resources>
+    <!-- Only the texts that are different in this edition. All others come from src/main. -->
+    <string name="app_name" translatable="false">Wanderlist Sunset</string>
+    <!-- Same name as in src/ocean, a different text -->
+    <string name="edition_tagline">Chase the golden hour</string>
+</resources>

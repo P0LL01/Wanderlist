@@ -1,0 +1,4 @@
+<resources>
+    <!-- The Greek text of this edition. Flavor and language work together: src/ocean/res/values-el -->
+    <string name="edition_tagline">Βρες την επόμενη ακτή σου</string>
+</resources>

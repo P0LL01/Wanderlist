@@ -1,0 +1,5 @@
+<resources>
+    <!-- How round the corners of cards, chips, fields and dialogs are.
+         This is the default. An edition can replace it in src/<edition>/res/values/dimens.xml. -->
+    <dimen name="corner_radius">12dp</dimen>
+</resources>

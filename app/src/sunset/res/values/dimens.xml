@@ -1,0 +1,4 @@
+<resources>
+    <!-- Sunset is sharp: almost square corners. Replaces the value in src/main/res/values/dimens.xml. -->
+    <dimen name="corner_radius">4dp</dimen>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <!-- Only the texts that are different in this edition. All others come from src/main. -->
+    <string name="app_name" translatable="false">Wanderlist Ocean</string>
+    <!-- Only in the editions, not in src/main: every edition must have it, or that edition does not build -->
+    <string name="edition_tagline">Find your next shore</string>
+</resources>

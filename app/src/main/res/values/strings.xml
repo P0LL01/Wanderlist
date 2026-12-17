@@ -1,0 +1,73 @@
+<resources>
+    <!-- translatable="false": the name is the same in every language, so lint does not ask for a translation -->
+    <string name="app_name" translatable="false">Wanderlist</string>
+
+    <!-- List screen -->
+    <string name="dark_theme">Dark</string>
+    <string name="light_theme">Light</string>
+    <string name="search_destinations">Search destinations</string>
+    <string name="favourites_only">Favourites only</string>
+    <string name="no_favourites_yet">No favourites yet.\nTap the heart on a destination to add one.</string>
+    <string name="no_destinations_found">No destinations found</string>
+    <string name="error_loading_destinations">Could not load destinations.\nCheck your connection and try again.</string>
+    <string name="retry">Retry</string>
+    <string name="last_updated">Updated %1$s</string>
+
+    <!-- Surprise me -->
+    <string name="surprise_me">Surprise me</string>
+    <string name="open_details">Open</string>
+    <string name="another_one">Another one</string>
+    <string name="close">Close</string>
+
+    <!-- Favourites -->
+    <string name="add_to_favourites">Add to favourites</string>
+    <string name="remove_from_favourites">Remove from favourites</string>
+    <string name="added_to_favourites">%1$s added to favourites</string>
+    <string name="removed_from_favourites">%1$s removed from favourites</string>
+
+    <!-- Detail screen -->
+    <string name="back">Back</string>
+    <string name="flag_of">Flag of %1$s</string>
+    <string name="capital_label">Capital: %1$s</string>
+    <string name="coordinates">Lat %1$s, lon %2$s</string>
+    <string name="weather_title">Weather in the capital</string>
+    <string name="weather_error">Could not load the weather</string>
+
+    <!-- Weather descriptions -->
+    <string name="weather_clear_sky">Clear sky</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_overcast">Overcast</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_rain_showers">Rain showers</string>
+    <string name="weather_thunderstorm">Thunderstorm</string>
+    <string name="weather_unknown">Unknown</string>
+
+    <!-- Day 6: my travel data (database) -->
+    <string name="my_note">My note</string>
+    <string name="no_note_yet">No note yet</string>
+    <string name="add_note">Add note</string>
+    <string name="edit_note">Edit note</string>
+    <string name="note_placeholder">What do you want to remember?</string>
+    <string name="note_edited">Edited %1$s</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="also_in_region">Also in %1$s</string>
+    <string name="add_to_trip">Add to trip</string>
+    <string name="in_trips">In trips: %1$d</string>
+    <string name="no_trips_to_choose">No trips yet. Create one in My trips (the pin at the top of the list).</string>
+    <string name="my_trips">My trips</string>
+    <string name="new_trip">New trip</string>
+    <string name="trip_name">Name of the trip</string>
+    <string name="rename_trip">Rename trip</string>
+    <string name="delete_trip">Delete trip</string>
+    <string name="delete_all">Delete all</string>
+    <string name="delete_all_trips_question">Delete all trips?</string>
+    <string name="no_trips_yet">No trips yet.\nTap New trip to plan one.</string>
+    <string name="trip_destination_count">Destinations: %1$d</string>
+    <string name="trip_is_empty">Add destinations from their detail page.</string>
+    <string name="capital_map_label">Map showing the capital:</string>
+</resources>

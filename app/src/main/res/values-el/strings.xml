@@ -1,0 +1,73 @@
+<resources>
+    <!-- app_name is not here: it is translatable="false", and a missing string falls back to values/strings.xml -->
+
+    <!-- List screen -->
+    <string name="dark_theme">Σκούρο</string>
+    <string name="light_theme">Φωτεινό</string>
+    <string name="search_destinations">Αναζήτηση προορισμών</string>
+    <string name="favourites_only">Μόνο αγαπημένα</string>
+    <string name="no_favourites_yet">Δεν υπάρχουν αγαπημένα ακόμα.\nΠάτησε την καρδιά σε έναν προορισμό για να τον προσθέσεις.</string>
+    <string name="no_destinations_found">Δεν βρέθηκαν προορισμοί</string>
+    <string name="error_loading_destinations">Δεν ήταν δυνατή η φόρτωση των προορισμών.\nΈλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
+    <string name="retry">Δοκίμασε ξανά</string>
+    <string name="last_updated">Ενημέρωση: %1$s</string>
+
+    <!-- Surprise me -->
+    <string name="surprise_me">Έκπληξη</string>
+    <string name="open_details">Άνοιγμα</string>
+    <string name="another_one">Άλλος ένας</string>
+    <string name="close">Κλείσιμο</string>
+
+    <!-- Favourites -->
+    <string name="add_to_favourites">Προσθήκη στα αγαπημένα</string>
+    <string name="remove_from_favourites">Αφαίρεση από τα αγαπημένα</string>
+    <string name="added_to_favourites">Προστέθηκε στα αγαπημένα: %1$s</string>
+    <string name="removed_from_favourites">Αφαιρέθηκε από τα αγαπημένα: %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="back">Πίσω</string>
+    <string name="flag_of">Σημαία: %1$s</string>
+    <string name="capital_label">Πρωτεύουσα: %1$s</string>
+    <string name="coordinates">Πλάτος %1$s, μήκος %2$s</string>
+    <string name="weather_title">Ο καιρός στην πρωτεύουσα</string>
+    <string name="weather_error">Δεν ήταν δυνατή η φόρτωση του καιρού</string>
+
+    <!-- Weather descriptions -->
+    <string name="weather_clear_sky">Αίθριος</string>
+    <string name="weather_partly_cloudy">Μερική συννεφιά</string>
+    <string name="weather_overcast">Συννεφιά</string>
+    <string name="weather_fog">Ομίχλη</string>
+    <string name="weather_drizzle">Ψιχάλα</string>
+    <string name="weather_rain">Βροχή</string>
+    <string name="weather_snow">Χιόνι</string>
+    <string name="weather_rain_showers">Μπόρες</string>
+    <string name="weather_thunderstorm">Καταιγίδα</string>
+    <string name="weather_unknown">Άγνωστος</string>
+
+    <!-- Day 6: my travel data (database) -->
+    <string name="my_note">Η σημείωσή μου</string>
+    <string name="no_note_yet">Καμία σημείωση ακόμα</string>
+    <string name="add_note">Προσθήκη σημείωσης</string>
+    <string name="edit_note">Επεξεργασία</string>
+    <string name="note_placeholder">Τι θέλεις να θυμάσαι;</string>
+    <string name="note_edited">Αλλαγή: %1$s</string>
+    <string name="save">Αποθήκευση</string>
+    <string name="delete">Διαγραφή</string>
+    <string name="cancel">Άκυρο</string>
+    <string name="also_in_region">Επίσης σε: %1$s</string>
+    <string name="add_to_trip">Προσθήκη σε ταξίδι</string>
+    <string name="in_trips">Σε ταξίδια: %1$d</string>
+    <string name="no_trips_to_choose">Δεν υπάρχουν ταξίδια ακόμα. Φτιάξε ένα στα Ταξίδια μου (η πινέζα πάνω στη λίστα).</string>
+    <string name="my_trips">Τα ταξίδια μου</string>
+    <string name="new_trip">Νέο ταξίδι</string>
+    <string name="trip_name">Όνομα του ταξιδιού</string>
+    <string name="rename_trip">Μετονομασία ταξιδιού</string>
+    <string name="delete_trip">Διαγραφή ταξιδιού</string>
+    <string name="delete_all">Διαγραφή όλων</string>
+    <string name="delete_all_trips_question">Διαγραφή όλων των ταξιδιών;</string>
+    <string name="no_trips_yet">Δεν υπάρχουν ταξίδια ακόμα.\nΠάτησε Νέο ταξίδι για να σχεδιάσεις ένα.</string>
+    <string name="trip_destination_count">Προορισμοί: %1$d</string>
+    <string name="trip_is_empty">Πρόσθεσε προορισμούς από τη σελίδα τους.</string>
+
+    <string name="capital_map_label">Χάρτης που δείχνει την πρωτεύουσα:</string>
+</resources>

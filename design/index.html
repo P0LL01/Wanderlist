@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wanderlist design spec</title>
+<style>
+  /* ---------- Page chrome (not part of the app design) ---------- */
+  :root {
+    --fs: 1; --pw: 412px;
+    --pg-bg: #f6f5f8; --pg-fg: #1d1b20; --pg-muted: #5f5b66; --pg-line: #dcd8e0; --pg-card: #ffffff;
+    --pg-accent: #00695c; --rl: #e91e63; --rl-gap: #1e88e5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --pg-bg: #141218; --pg-fg: #e6e0e9; --pg-muted: #b5aebd; --pg-line: #36343b; --pg-card: #1d1b20; --pg-accent: #80cbc4; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { margin: 0; background: var(--pg-bg); color: var(--pg-fg);
+         font: 16px/1.5 Roboto, "Helvetica Neue", Arial, system-ui, sans-serif; }
+  header.top { position: sticky; top: 0; z-index: 50; background: var(--pg-bg); border-bottom: 1px solid var(--pg-line);
+               display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 16px; }
+  @media (max-width: 760px) { header.top { position: static; } }
+  header.top strong { font-size: 18px; }
+  header.top nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+  header.top a { color: var(--pg-accent); text-decoration: none; }
+  header.top a:hover { text-decoration: underline; }
+  header.top .spacer { flex: 1; }
+  header.top label { font-size: 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 16px 80px; }
+  h1 { font-size: 32px; margin: 8px 0; }
+  h2 { font-size: 26px; margin: 56px 0 8px; padding-top: 8px; border-top: 1px solid var(--pg-line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { max-width: 78ch; }
+  .muted { color: var(--pg-muted); }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: color-mix(in srgb, var(--pg-fg) 8%, transparent); padding: 1px 5px; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; background: var(--pg-card); font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--pg-line); vertical-align: middle; }
+  th { font-weight: 600; color: var(--pg-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--pg-line); border-radius: 8px; }
+  .callout { background: color-mix(in srgb, var(--pg-accent) 10%, var(--pg-card)); border-left: 4px solid var(--pg-accent);
+             padding: 10px 14px; border-radius: 4px; margin: 14px 0; max-width: 90ch; }
+  .swatch { display: inline-block; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--pg-line); vertical-align: middle; margin-right: 6px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .specimen { background: var(--pg-card); border: 1px solid var(--pg-line); border-radius: 10px; padding: 16px; }
+  .specimen h4 { margin: 0 0 4px; font-size: 16px; }
+  .specimen .stage { padding: 12px; border-radius: 8px; margin: 8px 0; background: repeating-conic-gradient(#0000000a 0 25%, transparent 0 50%) 0 0/16px 16px; overflow: auto; }
+  .specimen ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
+  #components-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 20px; align-items: start; }
+  @media (min-width: 1040px) { #components-grid .specimen.wide, #components-day6 .specimen.wide { grid-column: span 2; } }
+  .phonewrap { display: flex; flex-direction: column; gap: 8px; }
+  .phonewrap > strong { font-size: 15px; }
+  .phonewrap > span { font-size: 13px; color: var(--pg-muted); max-width: 412px; }
+
+  /* ---------- The app itself: 1 dp = 1 CSS px ---------- */
+  .light { --primary:#00695C; --onPrimary:#FFFFFF; --primaryContainer:#B2DFDB; --onPrimaryContainer:#00201C;
+           --secondary:#E65100; --secondaryContainer:#FFE0B2; --onSecondaryContainer:#3E1F00;
+           --background:#FEF7FF; --surface:#FEF7FF; --onSurface:#1D1B20; --onSurfaceVariant:#49454F;
+           --surfaceContainerHighest:#E6E0E9; --outline:#79747E; --outlineVariant:#CAC4D0;
+           --tertiary:#7D5260; --onTertiary:#FFFFFF; --surfaceContainerHigh:#ECE6F0; }
+  .dark  { --primary:#80CBC4; --onPrimary:#00382F; --primaryContainer:#004D40; --onPrimaryContainer:#B2DFDB;
+           --secondary:#FFAB91; --secondaryContainer:#4E2C0A; --onSecondaryContainer:#FFE0B2;
+           --background:#141218; --surface:#141218; --onSurface:#E6E0E9; --onSurfaceVariant:#CAC4D0;
+           --surfaceContainerHighest:#36343B; --outline:#938F99; --outlineVariant:#49454F;
+           --tertiary:#EFB8C8; --onTertiary:#492532; --surfaceContainerHigh:#2B2930; }
+  .app { font-family: Roboto, "Helvetica Neue", Arial, system-ui, sans-serif; color: var(--onSurface); }
+  .app * { box-sizing: border-box; }
+  .t-displaySmall { font-family: Roboto, Arial, sans-serif; font-weight: 400; font-size: calc(36px * var(--fs, 1)); line-height: calc(44px * var(--fs, 1)); letter-spacing: 0; }
+  .t-headlineMedium { font-family: Roboto, Arial, sans-serif; font-weight: 400; font-size: calc(28px * var(--fs, 1)); line-height: calc(36px * var(--fs, 1)); letter-spacing: 0; }
+  .t-titleLarge { font-family: Roboto, Arial, sans-serif; font-weight: 400; font-size: calc(22px * var(--fs, 1)); line-height: calc(28px * var(--fs, 1)); letter-spacing: 0; }
+  .t-titleMedium { font-family: Roboto, Arial, sans-serif; font-weight: 500; font-size: calc(16px * var(--fs, 1)); line-height: calc(24px * var(--fs, 1)); letter-spacing: .15px; }
+  .t-bodyLarge { font-family: Roboto, Arial, sans-serif; font-weight: 400; font-size: calc(16px * var(--fs, 1)); line-height: calc(24px * var(--fs, 1)); letter-spacing: .5px; }
+  .t-bodyMedium { font-family: Roboto, Arial, sans-serif; font-weight: 400; font-size: calc(14px * var(--fs, 1)); line-height: calc(20px * var(--fs, 1)); letter-spacing: .25px; }
+  .t-bodySmall { font-family: Roboto, Arial, sans-serif; font-weight: 400; font-size: calc(12px * var(--fs, 1)); line-height: calc(16px * var(--fs, 1)); letter-spacing: .4px; }
+  .t-headlineSmall { font-family: Roboto, Arial, sans-serif; font-weight: 400; font-size: calc(24px * var(--fs, 1)); line-height: calc(32px * var(--fs, 1)); letter-spacing: 0; }
+  .t-labelMedium { font-family: Roboto, Arial, sans-serif; font-weight: 500; font-size: calc(12px * var(--fs, 1)); line-height: calc(16px * var(--fs, 1)); letter-spacing: .5px; }
+  .t-labelSmall { font-family: Roboto, Arial, sans-serif; font-weight: 500; font-size: calc(11px * var(--fs, 1)); line-height: calc(16px * var(--fs, 1)); letter-spacing: .5px; }
+  .t-labelLarge { font-family: Roboto, Arial, sans-serif; font-weight: 500; font-size: calc(14px * var(--fs, 1)); line-height: calc(20px * var(--fs, 1)); letter-spacing: .1px; }
+
+  .phone { width: var(--pw, 412px); height: 915px; background: var(--background); border-radius: 28px;
+           overflow: hidden; position: relative; display: flex; flex-direction: column; box-shadow: 0 0 0 1px var(--outlineVariant), 0 6px 24px #0003; }
+  .status { height: 24px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; font-size: 12px; color: var(--onSurface); }
+  .gesture { height: 24px; flex: none; display: grid; place-items: center; }
+  .gesture i { width: 108px; height: 4px; border-radius: 2px; background: var(--onSurface); opacity: .5; }
+  .screen { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+
+  .tb { height: 64px; flex: none; display: flex; align-items: center; background: var(--surface); position: relative; }
+  .tb .title { margin-left: 16px; }
+  .tb .nav { width: 48px; height: 48px; margin-left: 4px; display: grid; place-items: center; }
+  .tb .nav + .title { margin-left: 0; }
+  .tb svg, .iconbtn svg, .search svg { width: 24px; height: 24px; display: block; }
+  .tb svg { fill: var(--onSurface); }
+
+  .searchwrap { padding: 8px 16px; flex: none; position: relative; }
+  .search { min-height: 56px; border: 1px solid var(--outline); border-radius: 4px; display: flex; align-items: center; padding-left: 12px; gap: 16px; color: var(--onSurfaceVariant); }
+  .search svg { fill: var(--onSurfaceVariant); }
+  .search.has-text { color: var(--onSurface); }
+  .chiprow { min-height: 48px; padding: 0 16px; display: flex; align-items: center; flex: none; position: relative; }
+  .chip { min-height: 32px; border-radius: 8px; border: 1px solid var(--outlineVariant); padding: 5px 16px; display: inline-flex; align-items: center; color: var(--onSurfaceVariant); position: relative; }
+  .chip.sel { background: var(--secondaryContainer); color: var(--onSecondaryContainer); border-color: transparent; }
+  .list { padding: 16px; display: flex; flex-direction: column; gap: 12px; position: relative; flex: 1; overflow: hidden; }
+
+  .card { width: 100%; background: var(--surfaceContainerHighest); border-radius: 12px; display: flex; align-items: center; gap: 16px;
+          padding: 12px 4px 12px 16px; position: relative; flex: none; }
+  .card .txt { flex: 1; min-width: 0; }
+  .card .txt .n { color: var(--onSurface); }
+  .card .txt .c { color: var(--onSurface); }
+  .card .txt .r { color: var(--onSurfaceVariant); }
+  .flag { width: 48px; height: 48px; border-radius: 50%; background: var(--primaryContainer) center/cover no-repeat; flex: none; position: relative; }
+  .flag.xl { width: 120px; height: 120px; }
+  .iconbtn { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+  .iconbtn.on svg { fill: var(--secondary); }
+  .iconbtn.off svg { fill: var(--onSurfaceVariant); }
+  .btn { min-height: 40px; padding: 8px 24px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+  .btn.filled { background: var(--primary); color: var(--onPrimary); }
+  .btn.tonal  { background: var(--secondaryContainer); color: var(--onSecondaryContainer); }
+  .btn.block { display: flex; width: 100%; }
+
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; }
+  .center.pad32 { padding: 32px; gap: 16px; }
+  .spinner { width: 48px; height: 48px; position: relative; }
+  .spinner svg { width: 48px; height: 48px; }
+  .spinner circle { fill: none; stroke: var(--primary); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 90 200; transform-origin: center; animation: spin 1.4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner circle { animation: none; } }
+
+  .detail { flex: 1; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; text-align: center; }
+  .detail .sub { color: var(--onSurfaceVariant); }
+  .detail .wx { width: 100%; margin-top: 16px; display: block; text-align: center; padding: 16px; gap: 0; }
+  .detail .btn { margin-top: 16px; }
+
+  /* ---------- Day 6: my travel (database) ---------- */
+  .tb .acts { margin-left: auto; margin-right: 4px; display: flex; align-items: center; }
+  .tb .acts .textbtn { margin-right: 4px; }
+  .iconbtn svg { fill: var(--onSurface); }
+  .iconbtn.on svg { fill: var(--secondary); }
+  .iconbtn.off svg { fill: var(--onSurfaceVariant); }
+  .textbtn { min-height: 40px; padding: 10px 12px; border-radius: 20px; color: var(--primary); display: inline-flex; align-items: center; position: relative; }
+  .textbtn.disabled { color: color-mix(in srgb, var(--onSurface) 38%, transparent); }
+  .btn.outlined { border: 1px solid var(--outlineVariant); color: var(--onSurfaceVariant); gap: 8px; }
+  .btn.outlined svg { width: 24px; height: 24px; fill: var(--onSurfaceVariant); }
+  .block-card { width: 100%; background: var(--surfaceContainerHighest); border-radius: 12px; position: relative; text-align: left; flex: none; }
+  .note { padding: 16px; display: flex; flex-direction: column; }
+  .note .ph { color: var(--onSurfaceVariant); }
+  .note .ed { color: var(--onSurfaceVariant); margin-top: 4px; }
+  .note .txt { margin-top: 8px; }
+  .note .textbtn { align-self: flex-end; }
+  .travel { width: 100%; display: flex; flex-direction: column; gap: 16px; margin-top: 8px; position: relative; text-align: left; }
+  .region { width: 100%; }
+  .region .row { display: flex; gap: 12px; padding: 8px 0; overflow: hidden; }
+  .region .item { width: 72px; flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--onSurface); }
+  .trip { padding: 8px 4px 16px 16px; }
+  .trip .head { display: flex; align-items: center; }
+  .trip .head .names { flex: 1; min-width: 0; }
+  .trip .head .cnt { color: var(--onSurfaceVariant); }
+  .trip .flags { display: flex; gap: 8px; padding: 8px 12px 0 0; overflow: hidden; }
+  .trip .flags .flag { width: 40px; height: 40px; }
+  .trip .empty { color: var(--onSurfaceVariant); padding: 8px 12px 0 0; }
+  .trips { padding: 16px 16px 88px; display: flex; flex-direction: column; gap: 12px; position: relative; flex: 1; overflow: hidden; }
+  .fab { position: absolute; right: 16px; bottom: 16px; min-height: 56px; border-radius: 16px; padding: 16px 20px 16px 16px; display: inline-flex; align-items: center; gap: 12px;
+         background: var(--tertiary); color: var(--onTertiary); box-shadow: 0 3px 6px #0004, 0 1px 3px #0003; z-index: 2; }
+  .fab svg { width: 24px; height: 24px; fill: var(--onTertiary); display: block; }
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.32); display: grid; place-items: center; z-index: 5; }
+  .dialog { width: min(320px, calc(var(--pw, 412px) - 48px)); background: var(--surfaceContainerHigh); border-radius: 28px; padding: 24px; color: var(--onSurface); text-align: left; position: relative; }
+  .dialog .dt { margin-bottom: 16px; }
+  .dialog .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+  .field { min-height: 56px; border: 1px solid var(--outline); border-radius: 4px; padding: 16px; color: var(--onSurfaceVariant); }
+  .field.multi { min-height: 104px; align-items: flex-start; }
+  .field.has-text { color: var(--onSurface); }
+  .checkrow { min-height: 48px; display: flex; align-items: center; }
+  .check { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+  .check i { width: 18px; height: 18px; border: 2px solid var(--onSurfaceVariant); border-radius: 2px; display: grid; place-items: center; }
+  .check.on i { background: var(--primary); border-color: var(--primary); }
+  .check.on svg { width: 16px; height: 16px; fill: var(--onPrimary); display: block; }
+  .scrollbox { flex: 1; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .scrollbox.end { justify-content: flex-end; }
+  .scrollbox > * { flex: none; }
+  .scrollbox > .trips, .scrollbox > .center { flex: 1; }
+
+  /* ---------- Redlines (toggle in the header) ---------- */
+  .pd, .gp, .tag { display: none; pointer-events: none; }
+  body.rl .pd { display: block; position: absolute; inset: 0; border-style: solid; border-color: rgba(233,30,99,.22); z-index: 3; }
+  body.rl .gp { display: block; position: absolute; background: rgba(30,136,229,.28); z-index: 3; }
+  body.rl .tag { display: block; position: absolute; z-index: 4; font: 600 10px/12px ui-monospace, Menlo, monospace; letter-spacing: 0;
+                 color: #fff; background: var(--rl); padding: 1px 4px; border-radius: 3px; white-space: nowrap; }
+  body.rl .tag.blue { background: var(--rl-gap); }
+  body.rl .outline-rl { outline: 1px dashed var(--rl); outline-offset: 0; }
+  body.rl .list .card:not(:last-child)::after { content: "12"; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: rgba(30,136,229,.28);
+          display: flex; align-items: center; justify-content: center; font: 600 10px/12px ui-monospace, Menlo, monospace; color: #0d47a1; z-index: 3; }
+  .legend-swatch { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <strong>Wanderlist design spec</strong>
+  <nav>
+    <a href="#colour">Colour</a><a href="#type">Type</a><a href="#spacing">Spacing &amp; shape</a>
+    <a href="#components">Components</a><a href="#screens">Screens</a><a href="#day6">Day 6: my travel</a><a href="#assets">Assets</a>
+  </nav>
+  <span class="spacer"></span>
+  <label>Font scale <input type="range" id="fs" min="1" max="2" step="0.1" value="1"> <output id="fs-out">1.0×</output></label>
+  <label>Screen width <input type="range" id="pw" min="320" max="480" step="4" value="412"> <output id="pw-out">412 dp</output></label>
+  <label><input type="checkbox" id="rl-toggle"> Show redlines</label>
+</header>
+
+<main>
+  <h1>Wanderlist design spec</h1>
+  <p class="muted">The reference for building the app. Everything here comes from the final code (branch <code>day3/solution</code>), and anything the code does not set is a Material 3 default.
+     Open the page in a browser and look.</p>
+  <div class="callout">
+    <strong>Day 6.</strong> The note, "Add to trip", "Also in …" and the "My trips" screen are in the section <a href="#day6">Day 6: my travel</a>.
+    Like the rest of the page they are drawn in the baseline colours, Roboto and the default corners. The app itself uses the colours, font and corners of its edition (day 5: <code>Edition.kt</code> and <code>dimens.xml</code>), so on the phone they look a little different. The layout, sizes and colour <b>roles</b> are the same.
+  </div>
+  <div class="callout">
+    <strong>How to read it.</strong> <b>1&nbsp;dp = 1&nbsp;CSS pixel</b> at 100% browser zoom. Switch on <b>Show redlines</b> (top right):
+    <span class="legend-swatch" style="background:rgba(233,30,99,.35)"></span>pink = padding,
+    <span class="legend-swatch" style="background:rgba(30,136,229,.4)"></span>blue = space between items. Compose names are given next to every value, for example <code>MaterialTheme.colorScheme.primary</code>.
+  </div>
+  <div class="callout">
+    <strong>Sizes are results, not values to type in.</strong> A number such as "84 dp" is what the layout produces with the default font on a 412 dp wide screen.
+    In code you set <b>how an element sizes itself</b> (<code>fillMaxWidth()</code>, wrap content, a minimum height) and the <b>padding</b>, and let the content decide the rest.
+    In Compose <b>wrap content is the default</b>: you get it by setting no size modifier at all. Only a few things really are fixed (flag, icons, progress indicator). Drag <b>Font scale</b> and <b>Screen width</b> at the top: everything grows and stretches, and nothing is cut off.
+    Never write <code>height(40.dp)</code> on a button or <code>width(380.dp)</code> on a card.
+  </div>
+
+  <!-- ===================== COLOUR ===================== -->
+  <h2 id="colour">Colour</h2>
+  <p>Only five colours are set in <code>Theme.kt</code> (marked <b>set</b>). All others are Material 3 baseline defaults. Use <code>MaterialTheme.colorScheme.*</code>, never a hex value, in screens.</p>
+  <div class="tablewrap"><table id="colour-table"></table></div>
+
+  <!-- ===================== TYPE ===================== -->
+  <h2 id="type">Typography</h2>
+  <p>Material 3 default <code>Typography()</code>, Roboto. Sizes are in <b>sp</b>. Use <code>MaterialTheme.typography.*</code> through the <code>style</code> parameter of <code>Text</code>.</p>
+  <div class="tablewrap"><table id="type-table"></table></div>
+
+  <!-- ===================== SPACING ===================== -->
+  <h2 id="spacing">Spacing and shape</h2>
+  <h3>Spacing scale (dp)</h3>
+  <div class="tablewrap"><table id="space-table"></table></div>
+  <h3>Corner radius</h3>
+  <div class="grid app light" id="radius-demo"></div>
+  <h3>Elevation</h3>
+  <p>Everything is flat: cards, top app bar and buttons use 0&nbsp;dp elevation. Separation comes from the tonal card colour (<code>surfaceContainerHighest</code>), not from shadows.
+     Two exceptions, both Material defaults (day 5 and 6): the floating action button (6&nbsp;dp, a soft shadow) and dialogs, which sit over a dark scrim.</p>
+  <h3>Sizing rules: what fills, what wraps, what is fixed</h3>
+  <div class="tablewrap"><table id="size-table"></table></div>
+
+  <!-- ===================== COMPONENTS ===================== -->
+  <h2 id="components">Components</h2>
+  <p>Each component is drawn at its real size. Switch on <b>Show redlines</b> to see the padding and gaps.</p>
+  <div class="grid" id="components-grid"></div>
+
+  <!-- ===================== SCREENS ===================== -->
+  <h2 id="screens">Screens</h2>
+  <p>Phone frame 412 × 915 dp. System bars: status bar 24 dp, gesture bar 24 dp (the content is drawn edge to edge and the top app bar adds the status bar inset).</p>
+  <h3>Light theme</h3>
+  <div class="grid" id="screens-light"></div>
+  <h3>Dark theme</h3>
+  <div class="grid" id="screens-dark"></div>
+
+  <!-- ===================== DAY 6 ===================== -->
+  <h2 id="day6">Day 6: my travel</h2>
+  <p>Your own data from the Room database: a note per destination (one-to-one), the other destinations of the region (one-to-many) and trips (many-to-many).
+     The screens are finished on <code>day6/start</code>; this section shows how they are built.</p>
+  <h3>Components</h3>
+  <div class="grid" id="components-day6" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:20px;align-items:start"></div>
+  <h3>Screens, light theme</h3>
+  <div class="grid" id="screens-day6"></div>
+  <h3>Screens, dark theme</h3>
+  <div class="grid" id="screens-day6-dark"></div>
+
+  <!-- ===================== ASSETS ===================== -->
+  <h2 id="assets">Assets and data</h2>
+  <div class="tablewrap"><table>
+    <tr><th>What</th><th>Where from</th><th>Notes</th></tr>
+    <tr><td>Flag image</td><td><code>https://flagcdn.com/w320/{iso2 in lower case}.png</code></td><td>Shown in a circle, <code>ContentScale.Crop</code>. Background <code>primaryContainer</code> while it loads</td></tr>
+    <tr><td>Country list</td><td><code>https://api.worldbank.org/v2/country?format=json&amp;per_page=300</code></td><td>Name, capital, region, coordinates. Filter out region "Aggregates"</td></tr>
+    <tr><td>Weather</td><td><code>https://api.open-meteo.com/v1/forecast?latitude=..&amp;longitude=..&amp;current=temperature_2m,weather_code</code></td><td>Shown rounded: "18 °C" and a text such as "Clear sky"</td></tr>
+    <tr><td>Icons</td><td>Material icons (<code>androidx.compose.material:material-icons-core</code>)</td><td><code>Icons.Filled.Favorite</code>, <code>FavoriteBorder</code>, <code>Search</code>, <code>AutoMirrored.Filled.ArrowBack</code>.
+      Day 6: <code>Place</code> (My trips, Add to trip), <code>Add</code> (New trip), <code>Edit</code> (rename trip), <code>Delete</code> (delete trip). All 24 dp</td></tr>
+  </table></div>
+  <h3>All texts in the app</h3>
+  <div class="tablewrap"><table>
+    <tr><th>#</th><th>Where</th><th>Text</th></tr>
+    <tr><td>1</td><td>List top bar</td><td>Wanderlist</td></tr>
+    <tr><td>2</td><td>Search field label</td><td>Search destinations</td></tr>
+    <tr><td>3</td><td>Filter chip</td><td>Favourites only</td></tr>
+    <tr><td>4</td><td>Empty search</td><td>No destinations found</td></tr>
+    <tr><td>5</td><td>Empty favourites</td><td>No favourites yet.<br>Tap the heart on a destination to add one.</td></tr>
+    <tr><td>6</td><td>Error</td><td>Could not load destinations.<br>Check your connection and try again. &nbsp;[Retry]</td></tr>
+    <tr><td>7</td><td>Detail</td><td>Capital: {capital} · {region} · Lat {lat}, lon {lon}</td></tr>
+    <tr><td>8</td><td>Weather card</td><td>Weather in the capital · {temperature} °C · {description} · (error: Could not load the weather [Retry])</td></tr>
+    <tr><td>10</td><td>Favourite button</td><td>Add to favourites / Remove from favourites</td></tr>
+    <tr><td>11</td><td>Accessibility</td><td>Heart: "Add to favourites" / "Remove from favourites". Flag: "Flag of {name}". Back: "Back"</td></tr>
+    <tr><td>12</td><td>Note card (day 6)</td><td>My note · No note yet · Edited {date and time} · [Add note] / [Edit note]</td></tr>
+    <tr><td>13</td><td>Note dialog</td><td>My note · placeholder "What do you want to remember?" · [Delete] [Cancel] [Save]. Delete only when there is a note</td></tr>
+    <tr><td>14</td><td>Trips button and dialog</td><td>Add to trip / In trips: {n} · dialog "Add to trip" with a checkbox per trip · [Close] · no trips: "No trips yet. Create one in My trips (the pin at the top of the list)."</td></tr>
+    <tr><td>15</td><td>Region row</td><td>Also in {region}</td></tr>
+    <tr><td>16</td><td>My trips</td><td>My trips · [Delete all] · [New trip] · Destinations: {n} · Add destinations from their detail page. · empty: "No trips yet.<br>Tap New trip to plan one."</td></tr>
+    <tr><td>17</td><td>Trip dialogs</td><td>New trip / Rename trip · label "Name of the trip" · [Cancel] [Save] (Save disabled while the name is empty) · "Delete all trips?" [Cancel] [Delete all]</td></tr>
+    <tr><td>18</td><td>Accessibility (day 6)</td><td>Pin: "My trips". Pencil: "Rename trip". Bin: "Delete trip". The icon in "Add to trip" has no description (the label says it)</td></tr>
+  </table></div>
+</main>
+
+<script>
+/* ---------- data ---------- */
+const COLORS = [
+  // name, light, dark, compose, use, set-in-Theme.kt
+  ['primary','#00695C','#80CBC4','primary','Retry button, progress indicator, weather retry text, focused search field. Day 6: text buttons, ticked checkbox',true],
+  ['onPrimary','#FFFFFF','#00382F','onPrimary','Text on the primary button',true],
+  ['primaryContainer','#B2DFDB','#004D40','primaryContainer','Flag background while the image loads',true],
+  ['onPrimaryContainer','#00201C','#B2DFDB','onPrimaryContainer','Content on primaryContainer',true],
+  ['secondary','#E65100','#FFAB91','secondary','Favourite heart (when on)',true],
+  ['secondaryContainer','#FFE0B2','#4E2C0A','secondaryContainer','Selected chip, tonal button',true],
+  ['onSecondaryContainer','#3E1F00','#FFE0B2','onSecondaryContainer','Text on secondaryContainer',true],
+  ['background','#FEF7FF','#141218','background','Screen background',false],
+  ['surface','#FEF7FF','#141218','surface','Top app bar',false],
+  ['onSurface','#1D1B20','#E6E0E9','onSurface','Default text, back arrow',false],
+  ['onSurfaceVariant','#49454F','#CAC4D0','onSurfaceVariant','Region text, heart (off), search label, chip label. Day 6: "No note yet", "Edited …", "Destinations: n", "Add to trip" content',false],
+  ['surfaceContainerHighest','#E6E0E9','#36343B','surfaceContainerHighest','Card container (destination and weather)',false],
+  ['outline','#79747E','#938F99','outline','Search field border',false],
+  ['outlineVariant','#CAC4D0','#49454F','outlineVariant','Unselected chip border. Day 6: "Add to trip" border',false],
+  ['tertiary','#7D5260','#EFB8C8','tertiary','Floating action buttons ("Surprise me", day 5; "New trip", day 6). The accent colour of the edition',false],
+  ['onTertiary','#FFFFFF','#492532','onTertiary','Icon and text on the floating action button',false],
+  ['surfaceContainerHigh','#ECE6F0','#2B2930','surfaceContainerHigh','Dialog container (day 5 and 6)',false],
+];
+const TYPES = [
+  ['displaySmall',36,44,'Regular','0','Temperature'],
+  ['headlineMedium',28,36,'Regular','0','Country name (detail)'],
+  ['headlineSmall',24,32,'Regular','0','Dialog title (day 5 and 6)'],
+  ['titleLarge',22,28,'Regular','0','Top app bar title'],
+  ['titleMedium',16,24,'Medium','0.15','Card name, "Capital: …". Day 6: trip name'],
+  ['bodyLarge',16,24,'Regular','0.5','Default Text, error and empty text, weather description, search label. Day 6: note text, trip names in "Add to trip"'],
+  ['bodyMedium',14,20,'Regular','0.25','Card capital, region (detail)'],
+  ['bodySmall',12,16,'Regular','0.4','Card region, latitude and longitude. Day 6: "Destinations: n"'],
+  ['labelLarge',14,20,'Medium','0.1','Buttons, chip, "Weather in the capital". Day 6: "My note", "Also in …"'],
+  ['labelMedium',12,16,'Medium','0.5','Day 6: "Edited 26 Nov 2026, 14:05" under the note'],
+  ['labelSmall',11,16,'Medium','0.5','Day 6: country names under the flags of "Also in …"'],
+];
+const SPACE = [
+  [4,'Card: end padding (next to the heart)'],
+  [8,'Search field: vertical padding. Detail: gap between items'],
+  [12,'Card: top and bottom padding. Gap between cards'],
+  [16,'Screen margin, list padding, card start padding, gap flag to text, chip / search horizontal padding'],
+  [24,'Detail screen padding'],
+  [32,'Error and empty state padding'],
+  [88,'Day 5 and 6: bottom padding of a list under a floating action button, so it does not cover the last card'],
+];
+const SIZES = [
+  // element, width, height, compose
+  ['Screen content','fills the screen','fills the remaining space','Scaffold content, <code>Modifier.padding(innerPadding)</code>'],
+  ['Top app bar','fills the width','64 dp, set by the component itself. Do not set it','<code>TopAppBar(...)</code>'],
+  ['Destination card','<b>fill max width</b> (the list gives 16 dp on each side)','<b>wrap content</b>: 12 + tallest child + 12. Grows with font size and with a long region text','<code>Card(modifier = Modifier.fillMaxWidth())</code>'],
+  ['Flag','<b>fixed 48 dp</b> (list), <b>120 dp</b> (detail)','same as width (a circle)','<code>Modifier.size(48.dp)</code>'],
+  ['Favourite button','fixed 48 dp (touch target)','fixed 48 dp','<code>IconButton</code> (default size)'],
+  ['Icon','fixed 24 dp','fixed 24 dp','<code>Icon</code> (default size)'],
+  ['Search field','<b>fill max width</b> inside 16 dp horizontal padding','<b>wrap content, minimum 56 dp</b>','<code>OutlinedTextField(modifier = Modifier.fillMaxWidth())</code>'],
+  ['Filter chip','<b>wrap content</b>','<b>wrap content, minimum 32 dp</b> (touch target 48 dp)','<code>FilterChip(...)</code> (default size)'],
+  ['Button','<b>wrap content</b> (detail button: <b>fill max width</b>), horizontal padding 24 dp','<b>wrap content, minimum 40 dp</b>. Grows with the label','<code>Button(...)</code> / <code>FilledTonalButton(...)</code> (default size)'],
+  ['Weather card','<b>fill max width</b> of the detail content','<b>wrap content</b>: 16 + content + 16','<code>Card(Modifier.fillMaxWidth())</code>'],
+  ['Progress indicator','fixed 48 dp (default)','fixed 48 dp','<code>CircularProgressIndicator()</code>'],
+  ['Error and empty state','<b>fill max size</b>, content centred','<b>fill max size</b>, 32 dp padding','<code>Column/Box(Modifier.fillMaxSize().padding(32.dp))</code>'],
+  ['Detail content','<b>fill max size</b>, 24 dp padding, centred. Day 6: <b>scrolls</b> (it is taller than the screen now)','','<code>Column(Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState()).padding(24.dp))</code>'],
+  ['Note card (day 6)','<b>fill max width</b>','<b>wrap content</b>: 16 + texts + button + 16. Grows with the note','<code>Card(Modifier.fillMaxWidth()) { Column(Modifier.fillMaxWidth().padding(16.dp)) }</code>'],
+  ['"Add to trip" button (day 6)','<b>fill max width</b>','<b>wrap content, minimum 40 dp</b>','<code>OutlinedButton(modifier = Modifier.fillMaxWidth())</code>'],
+  ['Region item (day 6)','<b>fixed 72 dp</b>','<b>wrap content</b>: flag 48 + name (max 2 lines)','<code>Column(Modifier.width(72.dp))</code> in a <code>LazyRow</code>'],
+  ['Trip card (day 6)','<b>fill max width</b>','<b>wrap content</b>: 8 + name row + flags + 16','<code>Card(Modifier.fillMaxWidth())</code>'],
+  ['Dialog (day 5 and 6)','<b>wrap content</b> between 280 and 560 dp. On a phone about 320 dp. Do not set a width','<b>wrap content</b>','<code>AlertDialog(...)</code> (default size)'],
+  ['Floating action button (day 5 and 6)','<b>wrap content</b>: icon + label','<b>wrap content, minimum 56 dp</b>','<code>ExtendedFloatingActionButton(...)</code> in the <code>Scaffold</code> slot'],
+];
+const RADII = [['extraSmall',4,'shapes.extraSmall','Search field, text fields in dialogs'],['small',8,'shapes.small','Filter chip'],['medium',12,'shapes.medium','Cards (also the note and trip cards)'],['large',16,'shapes.large','Floating action button'],['extraLarge',28,'shapes.extraLarge','Dialogs'],['full',100,'CircleShape','Flag, buttons']];
+const SAMPLE = [
+  {iso:'al',name:'Albania',capital:'Tirane',region:'Europe & Central Asia',fav:false},
+  {iso:'ao',name:'Angola',capital:'Luanda',region:'Sub-Saharan Africa',fav:true},
+  {iso:'ar',name:'Argentina',capital:'Buenos Aires',region:'Latin America & Caribbean',fav:false},
+  {iso:'au',name:'Australia',capital:'Canberra',region:'East Asia & Pacific',fav:true},
+  {iso:'at',name:'Austria',capital:'Vienna',region:'Europe & Central Asia',fav:false},
+  {iso:'br',name:'Brazil',capital:'Brasilia',region:'Latin America & Caribbean',fav:false},
+  {iso:'se',name:'Sweden',capital:'Stockholm',region:'Europe & Central Asia',fav:false},
+  {iso:'jp',name:'Japan',capital:'Tokyo',region:'East Asia & Pacific',fav:false},
+];
+
+/* ---------- icons (Material, 24 dp) ---------- */
+const ICON = {
+  fav: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+  favBorder: 'M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z',
+  search: 'M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+  back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  place: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z',
+  add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+  edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+  del: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+  check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+};
+const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+const flagUrl = iso => `https://flagcdn.com/w320/${iso}.png`;
+
+/* ---------- redline helpers ---------- */
+const pd = (b) => `<i class="pd" style="border-width:${b}"></i>`;                       // padding shading: top right bottom left
+const tag = (txt, style, blue) => `<i class="tag${blue ? ' blue' : ''}" style="${style}">${txt}</i>`;
+const gp = (style, label) => `<i class="gp" style="${style}"></i>${tag(label, style.replace(/height:[^;]+;?/, '').replace(/width:[^;]+;?/, '') + 'transform:translateY(-50%)', true)}`;
+
+/* ---------- building blocks ---------- */
+function heart(on) { return `<div class="iconbtn ${on ? 'on' : 'off'}">${svg(on ? ICON.fav : ICON.favBorder)}</div>`; }
+function card(d, withRedline) {
+  const rl = withRedline ? pd('12px 4px 12px 16px') +
+    tag('16', 'left:0;top:50%;transform:translateY(-50%)') + tag('12', 'left:50%;top:0') + tag('4', 'right:0;top:50%;transform:translateY(-50%)') +
+    `<i class="gp" style="left:64px;width:16px;top:18px;height:48px"></i>` : '';
+  return `<div class="card" style="${withRedline ? 'margin-bottom:0' : ''}">
+    <div class="flag" style="background-image:url(${flagUrl(d.iso)})"></div>
+    <div class="txt"><div class="n t-titleMedium">${d.name}</div><div class="c t-bodyMedium">${d.capital}</div><div class="r t-bodySmall">${d.region}</div></div>
+    ${heart(d.fav)}${rl}</div>`;
+}
+function topbar(title, back) {
+  return `<div class="tb">${back ? `<div class="nav">${svg(ICON.back)}</div>` : ''}<div class="title t-titleLarge">${title}</div></div>`;
+}
+function searchField(text) {
+  return `<div class="searchwrap">${pd('8px 16px')}${tag('16','left:0;top:50%;transform:translateY(-50%)')}${tag('8','left:50%;top:0')}
+    <div class="search ${text ? 'has-text' : ''} t-bodyLarge">${svg(ICON.search)}<span>${text || 'Search destinations'}</span></div></div>`;
+}
+function chip(sel) {
+  return `<div class="chiprow">${pd('8px 16px')}<div class="chip ${sel ? 'sel' : ''} t-labelLarge">Favourites only</div></div>`;
+}
+function shell(theme, status, inner) {
+  return `<div class="app ${theme}"><div class="phone"><div class="status"><span>9:41</span><span>● ▲ ▮</span></div><div class="screen">${inner}</div><div class="gesture"><i></i></div></div></div>`;
+}
+function listScreen(theme, o = {}) {
+  const cards = SAMPLE.map((d, i) => card(d, false)).join('');
+  const list = o.state === 'loading' ? `<div class="center"><div class="spinner"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/></svg></div></div>`
+    : o.state === 'error' ? `<div class="center pad32">${pd('32px')}${tag('32','left:0;top:50%;transform:translateY(-50%)')}<div class="t-bodyLarge">Could not load destinations.<br>Check your connection and try again.</div><div class="btn filled t-labelLarge">Retry</div></div>`
+    : null;
+  if (list) return shell(theme, true, topbar('Wanderlist') + list);
+  const body = o.state === 'emptyFav'
+    ? `<div class="center" style="padding:32px">${pd('32px')}${tag('32','left:0;top:50%;transform:translateY(-50%)')}<div class="t-bodyLarge">No favourites yet.<br>Tap the heart on a destination to add one.</div></div>`
+    : `<div class="list">${pd('16px')}${cards}</div>`;
+  return shell(theme, true, topbar('Wanderlist') + searchField(o.query) + chip(o.state === 'emptyFav') + body);
+}
+function detailScreen(theme, fav, wx) {
+  const wxBody = wx === 'error'
+    ? `<div class="t-labelLarge">Weather in the capital</div><div class="t-bodyLarge" style="margin-top:0">Could not load the weather</div><div class="t-labelLarge" style="color:var(--primary);padding:10px 12px">Retry</div>`
+    : `<div class="t-labelLarge">Weather in the capital</div><div class="t-displaySmall">18 °C</div><div class="t-bodyLarge">Clear sky</div>`;
+  const d = SAMPLE[6];
+  return shell(theme, true, topbar('Sweden', true) + `
+    <div class="detail">${pd('24px')}
+      <div class="flag xl" style="background-image:url(${flagUrl('se')})"></div>
+      <div class="t-headlineMedium">Sweden</div>
+      <div class="t-titleMedium">Capital: Stockholm</div>
+      <div class="t-bodyMedium sub">Europe &amp; Central Asia</div>
+      <div class="t-bodySmall">Lat 59.3327, lon 18.0645</div>
+      <div class="card wx">${pd('16px')}${wxBody}</div>
+      <div class="btn tonal block t-labelLarge">${fav ? 'Remove from favourites' : 'Add to favourites'}</div>
+      <i class="gp" style="left:24px;right:24px;top:${24+120}px;height:8px"></i>
+      ${tag('24', 'left:0;top:12px')}${tag('24', 'left:50%;top:0;margin-left:-8px')}${tag('8', 'left:34px;top:' + (24+120-2) + 'px', true)}
+    </div>`);
+}
+function phone(title, note, html) { return `<div class="phonewrap"><strong>${title}</strong><span>${note}</span>${html}</div>`; }
+
+/* ---------- render tables ---------- */
+document.getElementById('colour-table').innerHTML =
+  '<tr><th>Token</th><th>Light</th><th>Dark</th><th>Compose</th><th>Used for</th></tr>' +
+  COLORS.map(c => `<tr><td><b>${c[0]}</b> ${c[5] ? '<span class="muted">· set</span>' : ''}</td>
+    <td><span class="swatch" style="background:${c[1]}"></span><code>${c[1]}</code></td>
+    <td><span class="swatch" style="background:${c[2]}"></span><code>${c[2]}</code></td>
+    <td><code>colorScheme.${c[3]}</code></td><td>${c[4]}</td></tr>`).join('');
+
+document.getElementById('type-table').innerHTML =
+  '<tr><th>Style</th><th>Sample</th><th>Size / line height (sp)</th><th>Weight</th><th>Letter spacing</th><th>Used for</th></tr>' +
+  TYPES.map(t => `<tr><td><code>typography.${t[0]}</code></td><td class="app light" style="background:transparent;color:var(--pg-fg)"><span class="t-${t[0]}">Stockholm</span></td>
+    <td>${t[1]} / ${t[2]}</td><td>${t[3]}</td><td>${t[4]} sp</td><td>${t[5]}</td></tr>`).join('');
+
+document.getElementById('space-table').innerHTML =
+  '<tr><th>Value</th><th>Visual</th><th>Compose</th><th>Where</th></tr>' +
+  SPACE.map(s => `<tr><td><b>${s[0]} dp</b></td><td><span style="display:inline-block;height:14px;width:${s[0]}px;background:var(--rl);border-radius:2px"></span></td><td><code>${s[0]}.dp</code></td><td>${s[1]}</td></tr>`).join('');
+
+document.getElementById('size-table').innerHTML = '<tr><th>Element</th><th>Width</th><th>Height</th><th>Compose</th></tr>' + SIZES.map(s => `<tr><td><b>${s[0]}</b></td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td></tr>`).join('');
+
+document.getElementById('radius-demo').innerHTML = RADII.map(r => `<div class="specimen"><div class="stage" style="background:#0000"><div style="width:120px;height:72px;background:var(--surfaceContainerHighest);border-radius:${r[1]}px;border:1px solid var(--outline)"></div></div>
+  <b>${r[1] === 100 ? 'full' : r[1] + ' dp'}</b> · <code>${r[2]}</code><div class="muted" style="font-size:14px">${r[3]}</div></div>`).join('');
+
+/* ---------- components ---------- */
+const sp = (title, notes, stage, extra = '') => `<div class="specimen ${extra}"><h4>${title}</h4><div class="stage">${stage}</div><ul>${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>`;
+const S = SAMPLE;
+document.getElementById('components-grid').innerHTML = [
+  sp('Destination card', [
+    '<b>Width: fill max width</b> (<code>Modifier.fillMaxWidth()</code>). The list adds 16 dp on each side. <b>Height: wrap content</b>: 12 dp + the tallest child + 12 dp',
+    'With the default font and a one-line region it comes out at about 84 dp on a 412 dp screen. A long region name or a bigger font makes it taller. Try the sliders',
+    'Padding: <b>start 16, top 12, bottom 12, end 4</b>. Gap between the items 16. Shape <code>shapes.medium</code> (12), flat, colour <code>surfaceContainerHighest</code>',
+    'Row: flag (fixed 48 dp circle) → text column (<code>weight(1f)</code>, takes the rest) → favourite button (48 dp)',
+    'Name <code>titleMedium</code>, capital <code>bodyMedium</code>, region <code>bodySmall</code> in <code>onSurfaceVariant</code>',
+    'Tap the card: open details. Tap the heart: toggle favourite',
+    'Compose: <code>Card(onClick, Modifier.fillMaxWidth()) { Row { FlagImage, Column(Modifier.weight(1f)), FavouriteButton } }</code>',
+  ], `<div class="app light" style="width:calc(var(--pw,412px) - 32px)">${card(S[1], true)}</div>`, 'wide'),
+  sp('Favourite button', [
+    '<b>Fixed: 48 × 48 dp</b>, the default size of <code>IconButton</code>. Icon 24 dp. Do not set a size',
+    'Off: <code>Icons.Filled.FavoriteBorder</code>, tint <code>onSurfaceVariant</code>',
+    'On: <code>Icons.Filled.Favorite</code>, tint <code>secondary</code>',
+    'Description: "Add to favourites" / "Remove from favourites"',
+  ], `<div class="app light" style="display:flex;gap:16px">${heart(false)}${heart(true)}</div>`),
+  sp('Flag image', [
+    '<b>Fixed size</b>: 48 dp in the list, 120 dp on the detail screen (<code>Modifier.size(...)</code>). Always a circle (<code>CircleShape</code>)',
+    'Background <code>primaryContainer</code> until the image has loaded (the third circle)',
+    '<code>AsyncImage</code> with <code>ContentScale.Crop</code>',
+  ], `<div class="app light" style="display:flex;gap:24px;align-items:center"><div class="flag" style="background-image:url(${flagUrl('se')})"></div><div class="flag xl" style="background-image:url(${flagUrl('jp')})"></div><div class="flag"></div></div>`),
+  sp('Search field', [
+    '<b>Width: fill max width</b> inside 16 dp horizontal padding. <b>Height: wrap content, minimum 56 dp</b> (the default of <code>OutlinedTextField</code>). Do not set a height',
+    'Outer padding: <b>horizontal 16, vertical 8</b> (about 72 dp for the whole row)',
+    '<code>OutlinedTextField</code>: radius 4, border 1 dp <code>outline</code>, <code>singleLine = true</code>',
+    'Leading icon <code>Icons.Filled.Search</code>, 24 dp. Label "Search destinations" in <code>bodyLarge</code>, colour <code>onSurfaceVariant</code>',
+    'Compose: <code>OutlinedTextField(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), ...)</code>',
+  ], `<div class="app light" style="width:var(--pw,412px);background:var(--background)">${searchField('')}</div>`),
+  sp('Filter chip', [
+    '<b>Width: wrap content</b>. <b>Height: wrap content, minimum 32 dp</b> (default <code>FilterChip</code>, its touch area is 48 dp). Do not set a size',
+    'Radius 8, label horizontal padding 16. Label "Favourites only" in <code>labelLarge</code>',
+    'Off: border 1 dp <code>outlineVariant</code>, label <code>onSurfaceVariant</code>',
+    'On: container <code>secondaryContainer</code>, no border, label <code>onSecondaryContainer</code>. No check icon',
+    'Placed with <code>Modifier.padding(horizontal = 16.dp)</code>',
+  ], `<div class="app light" style="width:var(--pw,412px);background:var(--background)">${chip(false)}${chip(true)}</div>`),
+  sp('Top app bar', [
+    '<b>Width: fill max width</b>. <b>Height: 64 dp, provided by <code>TopAppBar</code></b> (plus the status bar inset). Do not set a height',
+    'Colour <code>surface</code>, no shadow',
+    'List: title <code>titleLarge</code>. Detail: back arrow (48 dp icon button) and the title directly after it. "Back" as description',
+  ], `<div class="app light" style="width:var(--pw,412px);background:var(--background)">${topbar('Wanderlist')}${topbar('Sweden', true)}</div>`),
+  sp('Buttons', [
+    '<b>Height: wrap content, minimum 40 dp</b> (the default of <code>Button</code>). The 40 dp is a <b>minimum</b>: with a bigger font or a two-line label the button grows. <b>Never use <code>height(40.dp)</code></b>',
+    '<b>Width: wrap content</b> ("Retry"). The detail button is <b>fill max width</b> (<code>Modifier.fillMaxWidth()</code>)',
+    'Shape fully rounded. Horizontal padding 24 (the default content padding). Label <code>labelLarge</code>',
+    'Filled "Retry" (error): container <code>primary</code>, text <code>onPrimary</code>',
+    'Tonal "Add to favourites" (<code>FilledTonalButton</code>): container <code>secondaryContainer</code>, text <code>onSecondaryContainer</code>. 16 dp above it',
+  ], `<div class="app light" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start;width:calc(var(--pw,412px) - 48px)"><div class="btn filled t-labelLarge">Retry</div><div class="btn tonal block t-labelLarge">Add to favourites</div></div>`),
+  sp('Weather card', [
+    '<b>Width: fill max width</b> of the detail content (the screen minus 2 × 24 dp). <b>Height: wrap content</b>: 16 + content + 16 (about 120 dp at the default font)',
+    'Card (radius 12, <code>surfaceContainerHighest</code>), padding <b>16</b>, content centred',
+    '"Weather in the capital" <code>labelLarge</code> → temperature <code>displaySmall</code> ("18 °C") → description <code>bodyLarge</code>',
+    'Space above the card: 16 plus the 8 dp column gap',
+    'Loading: a progress indicator instead of the numbers. Error: "Could not load the weather" and a text button "Retry"',
+  ], `<div class="app light" style="width:calc(var(--pw,412px) - 48px)"><div class="card wx" style="display:block;text-align:center;padding:16px">${pd('16px')}<div class="t-labelLarge">Weather in the capital</div><div class="t-displaySmall">18 °C</div><div class="t-bodyLarge">Clear sky</div></div></div>`),
+  sp('Loading, error and empty', [
+    'Each one <b>fills the content area</b> (<code>Modifier.fillMaxSize()</code>) and centres its content',
+    'Loading: <code>CircularProgressIndicator</code>, default size (48 dp), colour <code>primary</code>',
+    'Error: text <code>bodyLarge</code> centred, 16 dp gap, filled button "Retry" (wrap content). <b>Padding 32</b>',
+    'Empty: text <code>bodyLarge</code> centred. <b>Padding 32</b>',
+  ], `<div class="app light" style="display:flex;gap:16px;background:var(--background);padding:8px;border-radius:8px">
+      <div style="width:120px;height:140px;display:grid;place-items:center"><div class="spinner"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/></svg></div></div>
+      <div style="width:200px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;padding:8px"><div class="t-bodyLarge">Could not load destinations.</div><div class="btn filled t-labelLarge">Retry</div></div></div>`, 'wide'),
+].join('');
+
+/* ---------- screens ---------- */
+document.getElementById('screens-light').innerHTML = [
+  phone('1. List', 'Search, chip, cards. List padding 16, gap 12. First card starts 16 below the chip row.', listScreen('light', {})),
+  phone('2. Loading', 'Top bar stays, indicator in the centre.', listScreen('light', {state: 'loading'})),
+  phone('3. Error', 'Message and Retry. Padding 32, gap 16.', listScreen('light', {state: 'error'})),
+  phone('4. Empty favourites', 'Chip selected and no favourites saved.', listScreen('light', {state: 'emptyFav'})),
+  phone('5. Detail', 'Padding 24, items centred with 8 dp between them. Button full width, 16 dp above.', detailScreen('light', false)),
+  phone('6. Detail, favourite', 'Same screen after tapping "Add to favourites".', detailScreen('light', true)),
+  phone('7. Detail, weather error', 'The weather card shows the error and a Retry text button.', detailScreen('light', false, 'error')),
+].join('');
+document.getElementById('screens-dark').innerHTML = [
+  phone('8. List (dark)', 'Same layout, dark colours from the token table.', listScreen('dark', {})),
+  phone('9. Detail (dark)', 'Dark colours; heart and flag background change with the theme.', detailScreen('dark', true)),
+].join('');
+
+/* ---------- day 6: my travel ---------- */
+const NOTE = {text: 'Pasteis de nata in Belem. Tram 28 early in the morning.', edited: '26 Nov 2026, 14:05'};
+const REGION = [['es','Spain'],['fr','France'],['it','Italy'],['gr','Greece'],['at','Austria'],['se','Sweden']];
+const TRIPS = [
+  {name: 'Summer 2027', flags: ['pt','es','it','gr','hr']},
+  {name: 'Weekend away', flags: []},
+  {name: 'Japan in spring', flags: ['jp','kr']},
+];
+function textBtn(label, disabled) { return `<div class="textbtn t-labelLarge${disabled ? ' disabled' : ''}">${label}</div>`; }
+function noteCard(note, withRedline) {
+  return `<div class="block-card note">${withRedline ? pd('16px') + tag('16','left:0;top:24px') + tag('8','left:50%;top:36px', true) : ''}
+    <div class="t-labelLarge">My note</div>
+    ${note ? `<div class="txt t-bodyLarge">${note.text}</div><div class="ed t-labelMedium">Edited ${note.edited}</div>` : `<div class="txt ph t-bodyLarge">No note yet</div>`}
+    ${textBtn(note ? 'Edit note' : 'Add note')}</div>`;
+}
+function tripsButton(n) { return `<div class="btn outlined block t-labelLarge">${svg(ICON.place)}<span>${n ? 'In trips: ' + n : 'Add to trip'}</span></div>`; }
+function regionRow(region) {
+  return `<div class="region"><div class="t-labelLarge">Also in ${region}</div><div class="row">${REGION.map(r =>
+    `<div class="item"><div class="flag" style="background-image:url(${flagUrl(r[0])})"></div><div class="t-labelSmall">${r[1]}</div></div>`).join('')}</div></div>`;
+}
+function travelSection(note, n) {
+  return `<div class="travel">${noteCard(note)}${tripsButton(n)}${regionRow('Europe &amp; Central Asia')}</div>`;
+}
+function tripCard(t, withRedline) {
+  return `<div class="block-card trip">${withRedline ? pd('8px 4px 16px 16px') + tag('16','left:0;top:24px') + tag('8','left:50%;top:0') + tag('16','left:50%;bottom:0') : ''}
+    <div class="head"><div class="names"><div class="t-titleMedium">${t.name}</div><div class="cnt t-bodySmall">Destinations: ${t.flags.length}</div></div>
+      <div class="iconbtn">${svg(ICON.edit)}</div><div class="iconbtn">${svg(ICON.del)}</div></div>
+    ${t.flags.length ? `<div class="flags">${t.flags.map(f => `<div class="flag" style="background-image:url(${flagUrl(f)})"></div>`).join('')}</div>`
+                     : `<div class="empty t-bodyMedium">Add destinations from their detail page.</div>`}</div>`;
+}
+function fab(label, icon) { return `<div class="fab t-labelLarge">${svg(icon)}<span>${label}</span></div>`; }
+function dialog(title, body, actions) {
+  return `<div class="dialog">${pd('24px')}<div class="dt t-headlineSmall">${title}</div>${body}<div class="acts">${actions}</div></div>`;
+}
+function tripNameDialog(name) {
+  return dialog(name ? 'Rename trip' : 'New trip',
+    `<div class="field t-bodyLarge${name ? ' has-text' : ''}">${name || 'Name of the trip'}</div>`,
+    textBtn('Cancel') + textBtn('Save', !name));
+}
+function noteDialog(note) {
+  return dialog('My note', `<div class="field multi t-bodyLarge${note ? ' has-text' : ''}">${note ? note.text : 'What do you want to remember?'}</div>`,
+    (note ? textBtn('Delete') : '') + textBtn('Cancel') + textBtn('Save'));
+}
+function addToTripDialog(ticked) {
+  return dialog('Add to trip', TRIPS.map((t, i) => `<div class="checkrow"><div class="check ${ticked.includes(i) ? 'on' : ''}"><i>${ticked.includes(i) ? svg(ICON.check) : ''}</i></div><div class="t-bodyLarge">${t.name}</div></div>`).join(''),
+    textBtn('Close'));
+}
+function topbarActs(title, back, acts) {
+  return `<div class="tb">${back ? `<div class="nav">${svg(ICON.back)}</div>` : ''}<div class="title t-titleLarge">${title}</div><div class="acts">${acts}</div></div>`;
+}
+function detailTravel(theme, o = {}) {
+  const content = `<div class="detail">${pd('24px')}
+      <div class="flag xl" style="background-image:url(${flagUrl('pt')})"></div>
+      <div class="t-headlineMedium">Portugal</div>
+      <div class="t-titleMedium">Capital: Lisbon</div>
+      <div class="t-bodyMedium sub">Europe &amp; Central Asia</div>
+      <div class="t-bodySmall">Lat 38.7072, lon -9.1355</div>
+      <div class="card wx">${pd('16px')}<div class="t-labelLarge">Weather in the capital</div><div class="t-displaySmall">19 °C</div><div class="t-bodyLarge">Partly cloudy</div></div>
+      <div class="btn tonal block t-labelLarge">Add to favourites</div>
+      ${travelSection(o.note, o.trips || 0)}
+    </div>`;
+  // o.scroll: scrolled to the end, like the screenshots of the app
+  return shell(theme, true, topbar('Portugal', true) + `<div class="scrollbox${o.scroll ? ' end' : ''}">${content}</div>` +
+    (o.overlay ? `<div class="scrim">${o.overlay}</div>` : ''));
+}
+function tripsScreen(theme, o = {}) {
+  const trips = o.empty ? [] : TRIPS;
+  const body = trips.length
+    ? `<div class="trips">${pd('16px 16px 88px')}${trips.map(t => tripCard(t)).join('')}</div>`
+    : `<div class="center" style="padding:32px">${pd('32px')}<div class="t-bodyLarge">No trips yet.<br>Tap New trip to plan one.</div></div>`;
+  return shell(theme, true, topbarActs('My trips', true, trips.length ? textBtn('Delete all') : '') +
+    `<div class="scrollbox">${body}${fab('New trip', ICON.add)}</div>` + (o.overlay ? `<div class="scrim">${o.overlay}</div>` : ''));
+}
+
+document.getElementById('components-day6').innerHTML = [
+  sp('Note card', [
+    '<b>Width: fill max width</b> of the detail content. <b>Height: wrap content</b>: grows with the note. One-to-one: one note per destination',
+    'Card (radius 12, <code>surfaceContainerHighest</code>), inner <code>Column(Modifier.fillMaxWidth().padding(16.dp))</code>, texts start-aligned (the detail column centres, the card does not)',
+    '"My note" <code>labelLarge</code> → 8 dp → note <code>bodyLarge</code> (or "No note yet" in <code>onSurfaceVariant</code>) → 4 dp → "Edited …" <code>labelMedium</code> <code>onSurfaceVariant</code> (only when the time is known)',
+    'Text button "Add note" / "Edit note" at the end (<code>Modifier.align(Alignment.End)</code>), colour <code>primary</code>. It opens the note dialog',
+  ], `<div class="app light" style="display:flex;flex-direction:column;gap:12px;width:calc(var(--pw,412px) - 48px)">${noteCard(NOTE, true)}${noteCard(null)}</div>`),
+  sp('"Add to trip" button', [
+    '<b>Width: fill max width</b>. <b>Height: wrap content, minimum 40 dp</b>. <code>OutlinedButton</code>, fully rounded, border 1 dp <code>outlineVariant</code>, content <code>onSurfaceVariant</code>',
+    'Icon <code>Icons.Filled.Place</code> (24 dp) with 8 dp end padding, then the label in <code>labelLarge</code>',
+    'Label "Add to trip" when the destination is in no trip, "In trips: 2" when it is. Opens the "Add to trip" dialog',
+  ], `<div class="app light" style="display:flex;flex-direction:column;gap:12px;width:calc(var(--pw,412px) - 48px)">${tripsButton(0)}${tripsButton(2)}</div>`),
+  sp('Also in … (region row)', [
+    'One-to-many: the other destinations of the same region. Hidden when there are none',
+    '"Also in {region}" <code>labelLarge</code>, start-aligned. Then a <code>LazyRow</code>: gap <b>12</b>, vertical content padding <b>8</b>; it scrolls sideways and is cut at the 24 dp screen padding',
+    'Item: <b>fixed width 72 dp</b>, centred: flag 48 dp → name <code>labelSmall</code>, centred, max 2 lines, ellipsis. Tap: open that destination',
+  ], `<div class="app light" style="width:calc(var(--pw,412px) - 48px);overflow:hidden">${regionRow('Europe &amp; Central Asia')}</div>`, 'wide'),
+  sp('Trip card', [
+    '<b>Width: fill max width</b>. <b>Height: wrap content</b>. Card radius 12, <code>surfaceContainerHighest</code>. Many-to-many: a trip has many destinations',
+    'Padding: <b>start 16, top 8, end 4, bottom 16</b> (the icon buttons bring their own 48 dp touch area, so the top and end are small)',
+    'Row: name <code>titleMedium</code> over "Destinations: n" <code>bodySmall</code> <code>onSurfaceVariant</code> (<code>weight(1f)</code>) → rename (<code>Icons.Filled.Edit</code>) → delete (<code>Icons.Filled.Delete</code>), both 48 dp <code>IconButton</code>s',
+    'Flags: <code>LazyRow</code>, <b>40 dp</b> flags, gap <b>8</b>, padding top 8 and end 12. Tap a flag: open that destination. No destinations: "Add destinations from their detail page." <code>bodyMedium</code> <code>onSurfaceVariant</code>',
+  ], `<div class="app light" style="display:flex;flex-direction:column;gap:12px;width:calc(var(--pw,412px) - 32px)">${tripCard(TRIPS[0], true)}${tripCard(TRIPS[1])}</div>`, 'wide'),
+  sp('Floating action button "New trip"', [
+    '<code>ExtendedFloatingActionButton</code>, the same as "Surprise me" (day 5): container <code>tertiary</code>, content <code>onTertiary</code>, radius 16, minimum height 56, elevation 6',
+    'Icon <code>Icons.Filled.Add</code> → 12 dp → label <code>labelLarge</code>. 16 dp from the right and bottom edge (the <code>Scaffold</code> places it)',
+    'The list under it has <b>88 dp</b> bottom padding, so the last card can scroll out from under the button',
+  ], `<div class="app light" style="position:relative;height:88px;width:220px">${fab('New trip', ICON.add)}</div>`),
+  sp('Dialogs', [
+    '<code>AlertDialog</code>: container <code>surfaceContainerHigh</code>, radius <b>28</b>, padding <b>24</b>, over a scrim (black, 32%). <b>Do not set a width</b>: about 320 dp on a phone',
+    'Title <code>headlineSmall</code> → 16 dp → content → 24 dp → buttons at the end, gap 8. All buttons are text buttons (<code>primary</code>)',
+    'Trip name: <code>OutlinedTextField</code>, label "Name of the trip", <code>singleLine</code>. <b>Save is disabled</b> (<code>onSurface</code> 38%) while the name is empty',
+    'Note: <code>OutlinedTextField</code> with <code>minLines = 3</code> and a placeholder. "Delete" only when there is a note',
+    'Add to trip: one row per trip, <code>Checkbox</code> (48 dp touch area) + name <code>bodyLarge</code>. The whole row is clickable. Ticking saves at once, "Close" only closes',
+  ], `<div class="app light" style="display:flex;flex-wrap:wrap;gap:16px">${tripNameDialog('')}${noteDialog(NOTE)}${addToTripDialog([0, 2])}</div>`, 'wide'),
+  sp('Top app bars (day 6)', [
+    'List: a 48 dp <code>IconButton</code> with <code>Icons.Filled.Place</code> ("My trips") in <code>actions</code>, <b>before</b> the theme label and switch of day 4 (not drawn here)',
+    'My trips: back arrow, title, and a text button "Delete all" in <code>actions</code>, only when there are trips. It asks first ("Delete all trips?")',
+  ], `<div class="app light" style="width:var(--pw,412px);background:var(--background)">${topbarActs('Wanderlist', false, `<div class="iconbtn">${svg(ICON.place)}</div>`)}${topbarActs('My trips', true, textBtn('Delete all'))}</div>`, 'wide'),
+].join('');
+
+document.getElementById('screens-day6').innerHTML = [
+  phone('10. Detail, my travel', 'Scrolled down. Favourite button → 16 → note card → 16 → "Add to trip" → 16 → "Also in …". The column scrolls (<code>verticalScroll</code>).', detailTravel('light', {scroll: true, note: NOTE, trips: 2})),
+  phone('11. Detail, no note yet', 'Before any note or trip: "No note yet", "Add note", "Add to trip".', detailTravel('light', {scroll: true})),
+  phone('12. Note dialog', 'Opened from "Edit note". Save inserts or updates, Delete deletes, Cancel changes nothing.', detailTravel('light', {scroll: true, note: NOTE, trips: 2, overlay: noteDialog(NOTE)})),
+  phone('13. Add to trip', 'A checkbox per trip. Ticking adds a row to the junction table at once.', detailTravel('light', {scroll: true, note: NOTE, trips: 2, overlay: addToTripDialog([0, 2])})),
+  phone('14. My trips', 'Newest trip first. List padding 16 (bottom 88), gap 12. "Delete all" only when there are trips.', tripsScreen('light')),
+  phone('15. My trips, empty', 'No trips: the empty message (padding 32) and the button. No "Delete all".', tripsScreen('light', {empty: true})),
+  phone('16. New trip', 'Save stays disabled until the name has a letter.', tripsScreen('light', {empty: true, overlay: tripNameDialog('')})),
+].join('');
+document.getElementById('screens-day6-dark').innerHTML = [
+  phone('17. Detail, my travel (dark)', 'Same layout, dark tokens.', detailTravel('dark', {scroll: true, note: NOTE, trips: 2})),
+  phone('18. My trips (dark)', 'The button keeps its accent colour (<code>tertiary</code>).', tripsScreen('dark')),
+].join('');
+
+/* ---------- redline toggle ---------- */
+const root = document.documentElement.style;
+document.getElementById('fs').addEventListener('input', e => { root.setProperty('--fs', e.target.value); document.getElementById('fs-out').textContent = Number(e.target.value).toFixed(1) + '×'; });
+document.getElementById('pw').addEventListener('input', e => { root.setProperty('--pw', e.target.value + 'px'); document.getElementById('pw-out').textContent = e.target.value + ' dp'; });
+const t = document.getElementById('rl-toggle');
+t.addEventListener('change', () => document.body.classList.toggle('rl', t.checked));
+if (location.hash === '#redlines') { t.checked = true; document.body.classList.add('rl'); }
+</script>
+</body>
+</html>

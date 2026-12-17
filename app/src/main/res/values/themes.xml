@@ -1,0 +1,4 @@
+<resources>
+    <!-- The actual look comes from Compose (Material 3); this just gives the window a plain base. -->
+    <style name="Theme.Wanderlist" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
